@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absen Kelas - Daftar Mahasiswa</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- DataTables -->
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet">
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(160deg, #f8f9ff 0%, #eef2ff 40%, #ffffff 100%);
+      font-family: "Poppins", sans-serif;
+      color: #333;
+    }
+
+    h3 {
+      background: linear-gradient(90deg, #4338ca, #6d28d9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-gradient {
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease-in-out;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    }
+
+    table.dataTable thead th {
+      background: #eef2ff;
+      color: #4f46e5;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    table.dataTable tbody tr:hover {
+      background-color: #ede9fe !important;
+      transition: 0.2s ease-in-out;
+    }
+
+    footer {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 2rem;
+    }
+
+    @media print {
+      #downloadCsv,
+      #downloadPdf {
+        display: none;
+      }
+      .card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container py-5">
+    <div class="text-center mb-4">
+      <h3>Daftar Mahasiswa S1 Informatika GEN 3</h3>
+      <p class="text-secondary mb-0">Institut Teknologi Sains dan Kesehatan RS. dr. Soepraoen</p>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mb-3">
+      <button id="downloadCsv" class="btn btn-gradient btn-sm">⬇️ Unduh CSV</button>
+      <button id="downloadPdf" class="btn btn-gradient btn-sm">📄 Unduh PDF</button>
+    </div>
+
+    <div class="card p-4">
+      <div class="table-responsive">
+        <table id="tabelMahasiswa" class="table table-bordered table-hover align-middle nowrap" style="width:100%">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama</th>
+              <th>NIM</th>
+              <th>Prodi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="text-center mt-4">
+      &copy; <span id="year"></span> Sistem Absen Kelas — Informatika GEN 3
+    </footer>
+  </div>
+
+  <script>
+    const mahasiswa = [
+      { nama: "Hilda Nuzulul Mujaddidah", nim: "2210001", prodi: "S1 Informatika" },
+      { nama: "Yadiyono", nim: "2210002", prodi: "S1 Informatika" },
+      { nama: "Afrisca Dharmaputri Aoetpah", nim: "2210003", prodi: "S1 Informatika" },
+      { nama: "Artha Widianing Tyas", nim: "2210004", prodi: "S1 Informatika" },
+      { nama: "Febry Andrias", nim: "2210005", prodi: "S1 Informatika" },
+      { nama: "Galank Rasta Fariant", nim: "2210006", prodi: "S1 Informatika" },
+      { nama: "Ahmad Zydan Zein", nim: "2210007", prodi: "S1 Informatika" },
+      { nama: "Naufal Alif Vivaldi", nim: "2210008", prodi: "S1 Informatika" },
+      { nama: "Alifa Nurfatwa Tsabita", nim: "2210009", prodi: "S1 Informatika" },
+      { nama: "Eka Mardiana Putri", nim: "2210010", prodi: "S1 Informatika" },
+      { nama: "Fitria Riski", nim: "2210011", prodi: "S1 Informatika" },
+      { nama: "Dita Kurnia Rachmasari", nim: "2210012", prodi: "S1 Informatika" },
+      { nama: "Riski Puji Lestari", nim: "2210013", prodi: "S1 Informatika" },
+      { nama: "Adelia Kurnia Saputri", nim: "2210014", prodi: "S1 Informatika" },
+      { nama: "Ricco Wahyu Pamungkas", nim: "2210015", prodi: "S1 Informatika" },
+      { nama: "Dinda Chesar Putri Ramadhani", nim: "2210016", prodi: "S1 Informatika" },
+      { nama: "Citra Ayu Tri Lestari", nim: "2210017", prodi: "S1 Informatika" },
+      { nama: "Putri Rahmi Aulia", nim: "2210018", prodi: "S1 Informatika" },
+      { nama: "Abdurrahman Faris Rizqullah", nim: "2210019", prodi: "S1 Informatika" },
+      { nama: "Bintang Pramudya Panjie Purna", nim: "2210020", prodi: "S1 Informatika" },
+      { nama: "Fera Dhea Sagita", nim: "2210021", prodi: "S1 Informatika" },
+      { nama: "Vanesa Putri Maya H.", nim: "2210022", prodi: "S1 Informatika" },
+      { nama: "Novelia Mega Puspita", nim: "2210023", prodi: "S1 Informatika" },
+      { nama: "Maria Edita Mude", nim: "2210025", prodi: "S1 Informatika" },
+      { nama: "Elza Salsabilla", nim: "2210026", prodi: "S1 Informatika" },
+      { nama: "Muhammad Arlindo Marfiansyah", nim: "2210027", prodi: "S1 Informatika" },
+      { nama: "Alfarizy Siregar", nim: "2210028", prodi: "S1 Informatika" },
+      { nama: "Andis Mahendra", nim: "2210030", prodi: "S1 Informatika" },
+    ];
+
+    // isi tabel
+    $(document).ready(function () {
+      const table = $('#tabelMahasiswa').DataTable({
+        data: mahasiswa,
+        responsive: true,
+        columns: [
+          { data: null, render: (data, type, row, meta) => meta.row + 1 },
+          { data: 'nama' },
+          { data: 'nim' },
+          { data: 'prodi' }
+        ],
+        language: {
+          search: "🔍 Cari:",
+          lengthMenu: "Tampilkan _MENU_ data",
+          info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
+          paginate: { previous: "Sebelumnya", next: "Berikutnya" },
+          zeroRecords: "Tidak ada data ditemukan"
+        }
+      });
+
+      // Export CSV
+      $('#downloadCsv').click(() => {
+        let csv = "No,Nama,NIM,Prodi\n";
+        mahasiswa.forEach((m, i) => {
+          csv += `${i + 1},"${m.nama}",${m.nim},"${m.prodi}"\n`;
+        });
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "daftar_mahasiswa.csv";
+        a.click();
+      });
+
+      // Export PDF
+      $('#downloadPdf').click(() => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("p", "pt", "a4");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.text("Daftar Mahasiswa S1 Informatika GEN 3", 40, 40);
+        let y = 70;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        mahasiswa.forEach((m, i) => {
+          y += 15;
+          doc.text(`${i + 1}. ${m.nama} | ${m.nim} | ${m.prodi}`, 40, y);
+        });
+        doc.save("daftar_mahasiswa.pdf");
+      });
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+
+</html>
